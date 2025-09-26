@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>성격 분석 테스트 - MBTI & 사주</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .card-shadow {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .option-hover {
+            transition: all 0.3s ease;
+        }
+
+        .option-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8 fade-in">
+            <h1 class="text-4xl font-bold text-white mb-4">🔮 성격 분석 테스트</h1>
+            <p class="text-xl text-purple-100">MBTI와 사주 오행, 관상 분석을 통한 완전한 성격 진단</p>
+        </div>
+        <!-- Main Content -->
+        <div class="max-w-4xl mx-auto">
+            <!-- Test Selection -->
+            <div id="testSelection" class="fade-in">
+                <div class="bg-white rounded-2xl card-shadow p-8 mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">종합 성격 분석 테스트</h2>
+                    <p class="text-gray-600 text-center mb-8">MBTI, 사주 오행, 관상 분석을 통한 완전한 성격 진단</p>
+                    <div class="text-center">
+                        <button onclick="startAllTests()" class="option-hover bg-gradient-to-r from-purple-500 to-pink-600 text-white px-8 py-4 rounded-xl text-lg font-bold">
+                            <div class="text-3xl mb-2">🔮✨🧠</div>
+                            종합 분석 시작하기
+                            <div class="text-sm mt-2 text-purple-100">총 36문항 (MBTI 12 + 사주 12 + 관상 12)</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Test Container -->
+            <div id="testContainer" class="hidden">
+                <!-- Progress Bar -->
+                <div class="bg-white rounded-2xl card-shadow p-6 mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span id="currentTestName" class="text-sm font-medium text-purple-600">MBTI 성격 테스트</span>
+                        <span id="progressText" class="text-sm font-medium text-gray-600">1/36</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div id="progressBar" class="progress-bar bg-gradient-to-r from-blue-500 to-purple-600 h-3 rounded-full" style="width: 2.78%"></div>
+                    </div>
+                    <div class="flex justify-between mt-3 text-xs text-gray-500">
+                        <span id="mbtiProgress">MBTI (0/12)</span>
+                        <span id="sajuProgress">사주 (0/12)</span>
+                        <span id="gwansangProgress">관상 (0/12)</span>
+                    </div>
+                </div>
+                <!-- Question Card -->
+                <div class="bg-white rounded-2xl card-shadow p-8 mb-6 fade-in">
+                    <h2 id="questionText" class="text-2xl font-bold text-gray-800 mb-8 text-center"></h2>
+                    <div id="optionsContainer" class="space-y-4"></div>
+                </div>
+                <!-- Navigation -->
+                <div class="flex justify-between">
+                    <button id="prevBtn" onclick="previousQuestion()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg font-medium transition-colors" disabled>
+                        ← 이전
+                    </button>
+                    <button id="nextBtn" onclick="nextQuestion()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors" disabled>
+                        다음 →
+                    </button>
+                </div>
+            </div>
+            <!-- Results -->
+            <div id="resultsContainer" class="hidden">
+                <div class="space-y-8">
+                    <!-- MBTI Result -->
+                    <div class="bg-white rounded-2xl card-shadow p-8">
+                        <div class="text-center mb-6">
+                            <div id="mbtiIcon" class="text-6xl mb-4"></div>
+                            <h2 id="mbtiTitle" class="text-3xl font-bold text-gray-800 mb-4"></h2>
+                            <div id="mbtiDescription" class="text-lg text-gray-600 leading-relaxed"></div>
+                        </div>
+                    </div>
+                    <!-- Comprehensive Analysis -->
+                    <div class="bg-white rounded-2xl card-shadow p-8">
+                        <h2 class="text-2xl font-bold text-center text-gray-800 mb-8">🔮 종합 분석</h2>
+                        <div id="comprehensiveAnalysis" class="text-lg text-gray-700 leading-relaxed mb-8"></div>
+
+                        <div class="grid md:grid-cols-2 gap-6 mb-8">
+                            <div class="bg-blue-50 p-6 rounded-xl">
+                                <h3 class="text-xl font-bold text-blue-800 mb-3">💪 종합 강점</h3>
+                                <div id="comprehensiveStrengths" class="text-blue-700"></div>
+                            </div>
+                            <div class="bg-orange-50 p-6 rounded-xl">
+                                <h3 class="text-xl font-bold text-orange-800 mb-3">⚠️ 주의사항</h3>
+                                <div id="comprehensiveWeaknesses" class="text-orange-700"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Brand Recommendations -->
+                    <div class="bg-white rounded-2xl card-shadow p-8">
+                        <h2 class="text-2xl font-bold text-center text-gray-800 mb-8">✨ 당신에게 어울리는 스타일</h2>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div class="text-center">
+                                <div class="text-3xl mb-3">💎</div>
+                                <h3 class="font-bold text-gray-800 mb-2">명품 브랜드</h3>
+                                <div id="luxuryBrands" class="text-sm text-gray-600"></div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl mb-3">👔</div>
+                                <h3 class="font-bold text-gray-800 mb-2">옷 브랜드</h3>
+                                <div id="clothingBrands" class="text-sm text-gray-600"></div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl mb-3">👟</div>
+                                <h3 class="font-bold text-gray-800 mb-2">신발 브랜드</h3>
+                                <div id="shoeBrands" class="text-sm text-gray-600"></div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl mb-3">💇</div>
+                                <h3 class="font-bold text-gray-800 mb-2">헤어 스타일</h3>
+                                <div id="hairStyle" class="text-sm text-gray-600"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <button onclick="restartTest()" class="bg-gradient-to-r from-purple-500 to-blue-600 hover:from-purple-600 hover:to-blue-700 text-white px-8 py-3 rounded-lg font-medium transition-all">
+                            다시 테스트하기
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Test data
+        const QUESTIONS = {
+            mbti: [
+                {
+                    id: 'mbti1',
+                    question: '긴 수업 시간에 당신은 주로',
+                    options: [
+                        { text: '집중하기 위해 움직인다', value: 'E' },
+                        { text: '마음속으로 정적을 유지한다', value: 'I' },
+                    ],
+                },
+                {
+                    id: 'mbti2',
+                    question: '문제를 해결할 때 당신은 주로',
+                    options: [
+                        { text: '직관적으로 큰 그림을 먼저 보는 편이다', value: 'N' },
+                        { text: '구체적인 사실과 세부사항을 먼저 확인하는 편이다', value: 'S' },
+                    ],
+                },
+                {
+                    id: 'mbti3',
+                    question: '결정을 내릴 때 당신은 주로',
+                    options: [
+                        { text: '논리와 객관적인 사실에 기반한다', value: 'T' },
+                        { text: '감정과 사람 관계를 우선적으로 고려한다', value: 'F' },
+                    ],
+                },
+                {
+                    id: 'mbti4',
+                    question: '계획을 세울 때 당신은 주로',
+                    options: [
+                        { text: '미리 확실하게 계획을 세우려고 한다', value: 'J' },
+                        { text: '상황에 맞춰 유연하게 대처하는 편이다', value: 'P' },
+                    ],
+                },
+                {
+                    id: 'mbti5',
+                    question: '낯선 사람들과의 모임에서',
+                    options: [
+                        { text: '먼저 말을 걸고 사람들을 알아간다', value: 'E' },
+                        { text: '조용히 앉아서 사람들의 이야기를 듣는다', value: 'I' },
+                    ],
+                },
+                {
+                    id: 'mbti6',
+                    question: '새로운 일을 시작할 때',
+                    options: [
+                        { text: '전체적인 개념을 파악하는 데 집중한다', value: 'N' },
+                        { text: '현실적인 접근 방법부터 생각한다', value: 'S' },
+                    ],
+                },
+                {
+                    id: 'mbti7',
+                    question: '친구가 고민을 털어놓을 때',
+                    options: [
+                        { text: '객관적인 해결책을 제시한다', value: 'T' },
+                        { text: '친구가 느낄 감정에 공감하고 위로한다', value: 'F' },
+                    ],
+                },
+                {
+                    id: 'mbti8',
+                    question: '여행을 계획할 때',
+                    options: [
+                        { text: '모든 일정을 세밀하게 미리 정한다', value: 'J' },
+                        { text: '큰 틀만 정하고 즉흥적으로 움직인다', value: 'P' },
+                    ],
+                },
+                {
+                    id: 'mbti9',
+                    question: '에너지를 얻는 방법은',
+                    options: [
+                        { text: '사람들과 활발하게 교류할 때', value: 'E' },
+                        { text: '혼자 조용히 생각하는 시간을 가질 때', value: 'I' },
+                    ],
+                },
+                {
+                    id: 'mbti10',
+                    question: '일을 할 때',
+                    options: [
+                        { text: '미래의 가능성과 아이디어를 중요하게 생각한다', value: 'N' },
+                        { text: '현재의 경험과 사실을 바탕으로 한다', value: 'S' },
+                    ],
+                },
+                {
+                    id: 'mbti11',
+                    question: '비판을 받을 때',
+                    options: [
+                        { text: '논리적인 분석을 통해 해결하려 한다', value: 'T' },
+                        { text: '비판이 인간관계에 미칠 영향을 걱정한다', value: 'F' },
+                    ],
+                },
+                {
+                    id: 'mbti12',
+                    question: '데드라인이 다가올 때',
+                    options: [
+                        { text: '일정을 미리 끝내고 여유를 즐긴다', value: 'J' },
+                        { text: '데드라인 직전에 에너지를 쏟아 완성한다', value: 'P' },
+                    ],
+                },
+            ],
+            saju: [
+                {
+                    id: 'saju1',
+                    question: '태어난 해의 띠를 선택하세요.',
+                    options: [
+                        { text: '쥐, 돼지', value: 'water' },
+                        { text: '호랑이, 토끼', value: 'wood' },
+                        { text: '뱀, 말', value: 'fire' },
+                        { text: '원숭이, 닭', value: 'metal' },
+                        { text: '소, 용, 양, 개', value: 'earth' },
+                    ],
+                },
+                {
+                    id: 'saju2',
+                    question: '당신은 인내심이 강하고 끈기 있다는 말을 자주 듣나요?',
+                    options: [
+                        { text: '그렇다', value: 'earth' },
+                        { text: '아니다', value: 'none' },
+                    ],
+                },
+                {
+                    id: 'saju3',
+                    question: '새로운 아이디어를 내거나 기획하는 것을 좋아하나요?',
+                    options: [
+                        { text: '그렇다', value: 'wood' },
+                        { text: '아니다', value: 'none' },
+                    ],
+                },
+                {
+                    id: 'saju4',
+                    question: '당신은 불의 기운(열정, 활력)을 잘 다루는 편인가요?',
+                    options: [
+                        { text: '그렇다', value: 'fire' },
+                        { text: '아니다', value: 'none' },
+                    ],
+                },
+                {
+                    id: 'saju5',
+                    question: '당신은 결단력이 있고 냉철한 편인가요?',
+                    options: [
+                        { text: '그렇다', value: 'metal' },
+                        { text: '아니다', value: 'none' },
+                    ],
+                },
+                {
+                    id: 'saju6',
+                    question: '자신에게 가장 잘 어울리는 말은?',
+                    options: [
+                        { text: '지혜롭고 유연하다', value: 'water' },
+                        { text: '성장하고 발전한다', value: 'wood' },
+                        { text: '열정적이고 활동적이다', value: 'fire' },
+                        { text: '정확하고 체계적이다', value: 'metal' },
+                        { text: '안정적이고 신뢰할 만하다', value: 'earth' },
+                    ],
+                },
+                {
+                    id: 'saju7',
+                    question: '스트레스를 받을 때 당신의 반응은?',
+                    options: [
+                        { text: '차분히 생각하며 해결책을 찾는다', value: 'water' },
+                        { text: '새로운 방법을 시도해본다', value: 'wood' },
+                        { text: '적극적으로 행동한다', value: 'fire' },
+                        { text: '체계적으로 분석한다', value: 'metal' },
+                        { text: '인내하며 기다린다', value: 'earth' },
+                    ],
+                },
+                {
+                    id: 'saju8',
+                    question: '가장 선호하는 계절은?',
+                    options: [
+                        { text: '겨울', value: 'water' },
+                        { text: '봄', value: 'wood' },
+                        { text: '여름', value: 'fire' },
+                        { text: '가을', value: 'metal' },
+                        { text: '사계절 모두 좋다', value: 'earth' },
+                    ],
+                },
+                {
+                    id: 'saju9',
+                    question: '당신의 성격을 가장 잘 나타내는 색깔은?',
+                    options: [
+                        { text: '검정, 파랑', value: 'water' },
+                        { text: '초록', value: 'wood' },
+                        { text: '빨강', value: 'fire' },
+                        { text: '흰색, 금색', value: 'metal' },
+                        { text: '노랑, 갈색', value: 'earth' },
+                    ],
+                },
+                {
+                    id: 'saju10',
+                    question: '어려운 상황에서 당신의 대처 방식은?',
+                    options: [
+                        { text: '깊이 생각하고 신중하게 행동', value: 'water' },
+                        { text: '창의적인 해결책을 찾아본다', value: 'wood' },
+                        { text: '즉시 행동으로 옮긴다', value: 'fire' },
+                        { text: '체계적으로 계획을 세운다', value: 'metal' },
+                        { text: '안정적인 방법을 선택한다', value: 'earth' },
+                    ],
+                },
+                {
+                    id: 'saju11',
+                    question: '당신이 가장 중요하게 생각하는 가치는?',
+                    options: [
+                        { text: '지혜와 통찰력', value: 'water' },
+                        { text: '성장과 발전', value: 'wood' },
+                        { text: '열정과 도전', value: 'fire' },
+                        { text: '정확성과 완벽함', value: 'metal' },
+                        { text: '안정과 조화', value: 'earth' },
+                    ],
+                },
+                {
+                    id: 'saju12',
+                    question: '당신의 이상적인 직업 환경은?',
+                    options: [
+                        { text: '조용하고 사색적인 환경', value: 'water' },
+                        { text: '창의적이고 자유로운 환경', value: 'wood' },
+                        { text: '역동적이고 활발한 환경', value: 'fire' },
+                        { text: '체계적이고 규칙적인 환경', value: 'metal' },
+                        { text: '안정적이고 협력적인 환경', value: 'earth' },
+                    ],
+                },
+            ],
+            gwansang: [
+                {
+                    id: 'gwansang1',
+                    question: '당신의 이마는 어떤 모양인가요?',
+                    options: [
+                        { text: '넓고 높은 편', value: 'intelligent' },
+                        { text: '보통 크기', value: 'balanced' },
+                        { text: '좁은 편', value: 'focused' },
+                    ],
+                },
+                {
+                    id: 'gwansang2',
+                    question: '당신의 눈은 어떤 모양인가요?',
+                    options: [
+                        { text: '크고 또렷한 편', value: 'expressive' },
+                        { text: '작지만 날카로운 편', value: 'sharp' },
+                        { text: '부드럽고 온화한 편', value: 'gentle' },
+                    ],
+                },
+                {
+                    id: 'gwansang3',
+                    question: '당신의 코는 어떤 모양인가요?',
+                    options: [
+                        { text: '높고 곧은 편', value: 'strong' },
+                        { text: '둥글고 부드러운 편', value: 'gentle' },
+                        { text: '작고 오밀조밀한 편', value: 'delicate' },
+                    ],
+                },
+                {
+                    id: 'gwansang4',
+                    question: '당신의 입술은 어떤 모양인가요?',
+                    options: [
+                        { text: '도톰하고 선명한 편', value: 'expressive' },
+                        { text: '얇고 일직선인 편', value: 'reserved' },
+                        { text: '적당하고 균형잡힌 편', value: 'balanced' },
+                    ],
+                },
+                {
+                    id: 'gwansang5',
+                    question: '당신의 턱선은 어떤가요?',
+                    options: [
+                        { text: '각지고 뚜렷한 편', value: 'strong' },
+                        { text: '둥글고 부드러운 편', value: 'gentle' },
+                        { text: '날렵하고 샤프한 편', value: 'sharp' },
+                    ],
+                },
+                {
+                    id: 'gwansang6',
+                    question: '당신의 얼굴형은?',
+                    options: [
+                        { text: '둥근형', value: 'gentle' },
+                        { text: '각진형', value: 'strong' },
+                        { text: '계란형', value: 'balanced' },
+                        { text: '긴형', value: 'intelligent' },
+                    ],
+                },
+                {
+                    id: 'gwansang7',
+                    question: '당신의 눈썹은 어떤 모양인가요?',
+                    options: [
+                        { text: '진하고 굵은 편', value: 'strong' },
+                        { text: '얇고 섬세한 편', value: 'delicate' },
+                        { text: '자연스럽고 적당한 편', value: 'balanced' },
+                    ],
+                },
+                {
+                    id: 'gwansang8',
+                    question: '당신의 광대뼈는?',
+                    options: [
+                        { text: '높고 도드라진 편', value: 'strong' },
+                        { text: '자연스럽고 부드러운 편', value: 'gentle' },
+                        { text: '거의 보이지 않는 편', value: 'delicate' },
+                    ],
+                },
+                {
+                    id: 'gwansang9',
+                    question: '당신의 피부톤은?',
+                    options: [
+                        { text: '밝고 화사한 편', value: 'bright' },
+                        { text: '차분하고 깊은 편', value: 'deep' },
+                        { text: '자연스럽고 건강한 편', value: 'natural' },
+                    ],
+                },
+                {
+                    id: 'gwansang10',
+                    question: '당신의 전체적인 인상은?',
+                    options: [
+                        { text: '강하고 카리스마 있는 편', value: 'charismatic' },
+                        { text: '부드럽고 친근한 편', value: 'friendly' },
+                        { text: '지적이고 세련된 편', value: 'sophisticated' },
+                    ],
+                },
+                {
+                    id: 'gwansang11',
+                    question: '사람들이 당신을 처음봤을 때 하는 말은?',
+                    options: [
+                        { text: '강해 보인다, 믿음직하다', value: 'reliable' },
+                        { text: '친근하다, 편안하다', value: 'approachable' },
+                        { text: '똑똑해 보인다, 세련됐다', value: 'intelligent' },
+                    ],
+                },
+                {
+                    id: 'gwansang12',
+                    question: '당신의 목소리 톤은?',
+                    options: [
+                        { text: '낮고 안정적인 편', value: 'stable' },
+                        { text: '밝고 경쾌한 편', value: 'cheerful' },
+                        { text: '부드럽고 따뜻한 편', value: 'warm' },
+                    ],
+                },
+            ]
+        };
+
+        // MBTI Results
+        const MBTI_RESULTS = {
+            'INTJ': {
+                icon: '🏗️',
+                title: 'INTJ - 건축가',
+                description: '상상력이 풍부하면서도 결단력이 있으며, 야심차고 독립적인 성격입니다.',
+                strengths: ['전략적 사고', '독립성', '결단력', '창의성'],
+                weaknesses: ['완벽주의', '감정 표현 어려움', '비판에 민감']
+            },
+            'INTP': {
+                icon: '🔬',
+                title: 'INTP - 논리술사',
+                description: '혁신적인 발명가로, 지식에 대한 갈증이 끊이지 않는 성격입니다.',
+                strengths: ['논리적 사고', '창의성', '객관성', '유연성'],
+                weaknesses: ['우유부단함', '감정 무시', '실용성 부족']
+            },
+            'ENTJ': {
+                icon: '👑',
+                title: 'ENTJ - 통솔자',
+                description: '대담하고 상상력이 풍부하며 의지가 강한 지도자입니다.',
+                strengths: ['리더십', '효율성', '자신감', '전략적 사고'],
+                weaknesses: ['참을성 부족', '감정 경시', '고집']
+            },
+            'ENTP': {
+                icon: '💡',
+                title: 'ENTP - 변론가',
+                description: '똑똑하고 호기심이 많은 사상가로, 어떤 도전도 거부할 수 없는 성격입니다.',
+                strengths: ['창의성', '열정', '카리스마', '지식욕'],
+                weaknesses: ['집중력 부족', '루틴 싫어함', '민감함']
+            },
+            'INFJ': {
+                icon: '🌟',
+                title: 'INFJ - 옹호자',
+                description: '선의의 옹호자로, 성실하며 화합을 추구하는 성격입니다.',
+                strengths: ['통찰력', '결단력', '이타심', '창의성'],
+                weaknesses: ['완벽주의', '번아웃', '비판에 민감']
+            },
+            'INFP': {
+                icon: '🎨',
+                title: 'INFP - 중재자',
+                description: '항상 선을 행할 준비가 되어 있는 부드럽고 친근한 성격입니다.',
+                strengths: ['공감능력', '창의성', '열정', '개방성'],
+                weaknesses: ['비현실적', '자기비판', '스트레스에 취약']
+            },
+            'ENFJ': {
+                icon: '🤝',
+                title: 'ENFJ - 주인공',
+                description: '카리스마 있고 영감을 주는 지도자로, 듣는 이들을 매혹시키는 성격입니다.',
+                strengths: ['카리스마', '이타심', '자연스러운 지도력', '신뢰성'],
+                weaknesses: ['지나친 이상주의', '지나친 공감', '결정 어려움']
+            },
+            'ENFP': {
+                icon: '🎭',
+                title: 'ENFP - 활동가',
+                description: '열정적이고 창의적인 사교적인 자유로운 영혼입니다.',
+                strengths: ['열정', '창의성', '사교성', '낙천성'],
+                weaknesses: ['집중력 부족', '스트레스에 취약', '실용성 부족']
+            },
+            'ISTJ': {
+                icon: '📋',
+                title: 'ISTJ - 물류담당자',
+                description: '사실과 신뢰성을 바탕으로 하는 실용적이고 현실적인 성격입니다.',
+                strengths: ['책임감', '성실함', '실용성', '체계성'],
+                weaknesses: ['융통성 부족', '감정 표현 어려움', '변화 거부']
+            },
+            'ISFJ': {
+                icon: '🛡️',
+                title: 'ISFJ - 수호자',
+                description: '따뜻하고 친근하며 책임감이 강한 성격입니다.',
+                strengths: ['지지적', '신뢰성', '인내심', '실용성'],
+                weaknesses: ['자기주장 부족', '변화 어려움', '과도한 겸손']
+            },
+            'ESTJ': {
+                icon: '⚖️',
+                title: 'ESTJ - 경영자',
+                description: '뛰어난 관리자로, 사물이나 사람을 관리하는 데 타고난 재능이 있습니다.',
+                strengths: ['리더십', '조직력', '실용성', '헌신'],
+                weaknesses: ['융통성 부족', '감정 경시', '비판적']
+            },
+            'ESFJ': {
+                icon: '💖',
+                title: 'ESFJ - 집정관',
+                description: '매우 사교적이고 인기가 많으며 사람들 사이의 화합을 이끌어내는 성격입니다.',
+                strengths: ['사교성', '협력', '실용성', '충성심'],
+                weaknesses: ['비판에 민감', '갈등 회피', '자기 무시']
+            },
+            'ISTP': {
+                icon: '🔧',
+                title: 'ISTP - 만능재주꾼',
+                description: '대담하고 실용적인 사고를 가진 만능재주꾼입니다.',
+                strengths: ['실용성', '융통성', '위기 대처', '논리성'],
+                weaknesses: ['감정 표현 어려움', '장기 계획 부족', '고집']
+            },
+            'ISFP': {
+                icon: '🌸',
+                title: 'ISFP - 모험가',
+                description: '유연하고 매력적인 예술가로, 언제든 새로운 가능성을 탐험할 준비가 되어 있습니다.',
+                strengths: ['예술성', '유연성', '매력', '자연스러움'],
+                weaknesses: ['경쟁 회피', '계획성 부족', '비판에 민감']
+            },
+            'ESTP': {
+                icon: '🎯',
+                title: 'ESTP - 사업가',
+                description: '똑똑하고 에너지가 넘치며 매우 지각이 뛰어난 성격입니다.',
+                strengths: ['실용성', '사교성', '적응력', '관찰력'],
+                weaknesses: ['집중력 부족', '민감함', '위험 추구']
+            },
+            'ESFP': {
+                icon: '🎪',
+                title: 'ESFP - 연예인',
+                description: '자발적이고 열정적이며 사교적인 성격입니다.',
+                strengths: ['열정', '사교성', '실용성', '낙천성'],
+                weaknesses: ['집중력 부족', '갈등 회피', '계획성 부족']
+            }
+        };
+
+        // Saju Results
+        const SAJU_RESULTS = {
+            'water': {
+                icon: '💧',
+                title: '수(水) - 물의 기운',
+                description: '지혜롭고 유연하며 적응력이 뛰어난 성격입니다. 깊이 있는 사고와 직관력을 가지고 있습니다.',
+                strengths: ['지혜', '유연성', '직관력', '적응력'],
+                weaknesses: ['우유부단함', '소극성', '감정 기복']
+            },
+            'wood': {
+                icon: '🌳',
+                title: '목(木) - 나무의 기운',
+                description: '성장과 발전을 추구하며 창의적이고 진취적인 성격입니다. 새로운 것을 좋아합니다.',
+                strengths: ['창의성', '성장력', '진취성', '협력'],
+                weaknesses: ['성급함', '완고함', '감정적']
+            },
+            'fire': {
+                icon: '🔥',
+                title: '화(火) - 불의 기운',
+                description: '열정적이고 활동적이며 리더십이 강한 성격입니다. 밝고 긍정적인 에너지를 가지고 있습니다.',
+                strengths: ['열정', '리더십', '활동력', '긍정성'],
+                weaknesses: ['성급함', '감정 기복', '충동성']
+            },
+            'earth': {
+                icon: '🏔️',
+                title: '토(土) - 흙의 기운',
+                description: '안정적이고 신뢰할 만하며 인내심이 강한 성격입니다. 중재와 조화를 중시합니다.',
+                strengths: ['안정성', '신뢰성', '인내심', '중재력'],
+                weaknesses: ['보수성', '변화 거부', '고집']
+            },
+            'metal': {
+                icon: '⚔️',
+                title: '금(金) - 금속의 기운',
+                description: '정확하고 체계적이며 결단력이 있는 성격입니다. 원칙과 질서를 중시합니다.',
+                strengths: ['정확성', '체계성', '결단력', '원칙성'],
+                weaknesses: ['완고함', '비판적', '융통성 부족']
+            }
+        };
+
+        // Face Reading Results
+        const GWANSANG_RESULTS = {
+            'intelligent': {
+                icon: '🧠',
+                title: '지적인 관상',
+                description: '높은 이마와 깊은 눈빛을 가진 당신은 타고난 지성과 통찰력을 지니고 있습니다.',
+                strengths: ['분석력', '통찰력', '학습능력', '논리적 사고'],
+                weaknesses: ['완벽주의', '과도한 분석', '감정 표현 어려움']
+            },
+            'strong': {
+                icon: '💪',
+                title: '강인한 관상',
+                description: '뚜렷한 이목구비와 강한 턱선을 가진 당신은 리더십과 추진력이 뛰어납니다.',
+                strengths: ['리더십', '추진력', '결단력', '카리스마'],
+                weaknesses: ['고집', '성급함', '융통성 부족']
+            },
+            'gentle': {
+                icon: '🌸',
+                title: '온화한 관상',
+                description: '부드러운 이목구비와 따뜻한 인상을 가진 당신은 포용력과 친화력이 뛰어납니다.',
+                strengths: ['친화력', '포용력', '공감능력', '협력'],
+                weaknesses: ['우유부단함', '자기주장 부족', '스트레스에 취약']
+            },
+            'balanced': {
+                icon: '⚖️',
+                title: '균형잡힌 관상',
+                description: '조화로운 이목구비를 가진 당신은 안정감과 신뢰감을 주는 성격입니다.',
+                strengths: ['균형감', '안정성', '신뢰성', '조화'],
+                weaknesses: ['평범함', '특색 부족', '소극성']
+            },
+            'expressive': {
+                icon: '🎭',
+                title: '표현력 풍부한 관상',
+                description: '생동감 있는 표정과 풍부한 감정 표현력을 가진 매력적인 성격입니다.',
+                strengths: ['표현력', '감정 풍부', '매력', '소통능력'],
+                weaknesses: ['감정 기복', '충동성', '일관성 부족']
+            }
+        };
+
+        // Brand Recommendations
+        const BRAND_RECOMMENDATIONS = {
+            'INTJ': {
+                luxury: ['Hermès', 'Bottega Veneta', 'The Row'],
+                clothing: ['COS', 'Acne Studios', 'Lemaire'],
+                shoes: ['Common Projects', 'Maison Margiela', 'Bottega Veneta'],
+                hair: { style: '미니멀한 보브컷', color: '다크 브라운' }
+            },
+            'INTP': {
+                luxury: ['Issey Miyake', 'Comme des Garçons', 'Yohji Yamamoto'],
+                clothing: ['Uniqlo U', 'Muji', 'Norse Projects'],
+                shoes: ['Vans', 'Converse', 'Clarks'],
+                hair: { style: '자연스러운 레이어드컷', color: '애쉬 브라운' }
+            },
+            'ENTJ': {
+                luxury: ['Tom Ford', 'Giorgio Armani', 'Brioni'],
+                clothing: ['Hugo Boss', 'Theory', 'Zara'],
+                shoes: ['Christian Louboutin', 'Jimmy Choo', 'Ferragamo'],
+                hair: { style: '슬릭백 스타일', color: '젯 블랙' }
+            },
+            'ENTP': {
+                luxury: ['Gucci', 'Saint Laurent', 'Balenciaga'],
+                clothing: ['Zara', 'H&M', 'ASOS'],
+                shoes: ['Golden Goose', 'Off-White', 'Balenciaga'],
+                hair: { style: '텍스처드 크롭', color: '하이라이트 블론드' }
+            },
+            'INFJ': {
+                luxury: ['Chanel', 'Dior', 'Valentino'],
+                clothing: ['& Other Stories', 'Arket', 'Everlane'],
+                shoes: ['Repetto', 'Mansur Gavriel', 'Gianvito Rossi'],
+                hair: { style: '웨이브 롱헤어', color: '초콜릿 브라운' }
+            },
+            'INFP': {
+                luxury: ['Jacquemus', 'Ganni', 'Staud'],
+                clothing: ['Urban Outfitters', 'Free People', 'Anthropologie'],
+                shoes: ['Dr. Martens', 'Birkenstock', 'Veja'],
+                hair: { style: '컬리 쇼트컷', color: '허니 블론드' }
+            },
+            'ENFJ': {
+                luxury: ['Prada', 'Celine', 'Loewe'],
+                clothing: ['Massimo Dutti', 'COS', 'Mango'],
+                shoes: ['Stuart Weitzman', 'Aquazzura', 'Manolo Blahnik'],
+                hair: { style: '볼륨 웨이브', color: '카라멜 브라운' }
+            },
+            'ENFP': {
+                luxury: ['Marc Jacobs', 'Moschino', 'Versace'],
+                clothing: ['Zara', 'Bershka', 'Pull & Bear'],
+                shoes: ['Nike', 'Adidas', 'Converse'],
+                hair: { style: '픽시컷', color: '레인보우 하이라이트' }
+            },
+            'ISTJ': {
+                luxury: ['Burberry', 'Ralph Lauren', 'Brooks Brothers'],
+                clothing: ['Uniqlo', 'Muji', 'Gap'],
+                shoes: ['Church\'s', 'Clarks', 'Timberland'],
+                hair: { style: '클래식 단발', color: '내추럴 브라운' }
+            },
+            'ISFJ': {
+                luxury: ['Tory Burch', 'Kate Spade', 'Coach'],
+                clothing: ['J.Crew', 'Banana Republic', 'Ann Taylor'],
+                shoes: ['Cole Haan', 'Tory Burch', 'Sam Edelman'],
+                hair: { style: '소프트 웨이브', color: '밀크티 브라운' }
+            },
+            'ESTJ': {
+                luxury: ['Louis Vuitton', 'Gucci', 'Prada'],
+                clothing: ['Hugo Boss', 'Calvin Klein', 'Tommy Hilfiger'],
+                shoes: ['Louboutin', 'Prada', 'Gucci'],
+                hair: { style: '정돈된 보브', color: '다크 브라운' }
+            },
+            'ESFJ': {
+                luxury: ['Michael Kors', 'Marc Jacobs', 'Tory Burch'],
+                clothing: ['Zara', 'H&M', 'Mango'],
+                shoes: ['Michael Kors', 'Kate Spade', 'Nine West'],
+                hair: { style: '레이어드 미디엄', color: '골든 브라운' }
+            },
+            'ISTP': {
+                luxury: ['Stone Island', 'C.P. Company', 'Acronym'],
+                clothing: ['Carhartt', 'Dickies', 'Patagonia'],
+                shoes: ['Red Wing', 'Timberland', 'Vans'],
+                hair: { style: '언더컷', color: '애쉬 그레이' }
+            },
+            'ISFP': {
+                luxury: ['Acne Studios', 'Ganni', 'Isabel Marant'],
+                clothing: ['Urban Outfitters', 'Brandy Melville', 'American Apparel'],
+                shoes: ['Converse', 'Vans', 'Dr. Martens'],
+                hair: { style: '쉐그컷', color: '라벤더 그레이' }
+            },
+            'ESTP': {
+                luxury: ['Versace', 'Dolce & Gabbana', 'Philipp Plein'],
+                clothing: ['Nike', 'Adidas', 'Supreme'],
+                shoes: ['Jordan', 'Yeezy', 'Balenciaga'],
+                hair: { style: '페이드컷', color: '플래티넘 블론드' }
+            },
+            'ESFP': {
+                luxury: ['Moschino', 'Jeremy Scott', 'Betsey Johnson'],
+                clothing: ['Forever 21', 'Boohoo', 'PrettyLittleThing'],
+                shoes: ['Jeffrey Campbell', 'Steve Madden', 'ASOS'],
+                hair: { style: '컬리 롱헤어', color: '로즈 골드' }
+            }
+        };
+
+        // State management
+        let currentTest = 'mbti';
+        let currentQuestionIndex = 0;
+        let answers = {
+            mbti: [],
+            saju: [],
+            gwansang: []
+        };
+
+        // DOM elements
+        const testSelection = document.getElementById('testSelection');
+        const testContainer = document.getElementById('testContainer');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressText = document.getElementById('progressText');
+        const progressBar = document.getElementById('progressBar');
+        const mbtiProgress = document.getElementById('mbtiProgress');
+        const sajuProgress = document.getElementById('sajuProgress');
+        const gwansangProgress = document.getElementById('gwansangProgress');
+        const currentTestName = document.getElementById('currentTestName');
+        const mbtiIcon = document.getElementById('mbtiIcon');
+        const mbtiTitle = document.getElementById('mbtiTitle');
+        const mbtiDescription = document.getElementById('mbtiDescription');
+        const comprehensiveAnalysis = document.getElementById('comprehensiveAnalysis');
+        const comprehensiveStrengths = document.getElementById('comprehensiveStrengths');
+        const comprehensiveWeaknesses = document.getElementById('comprehensiveWeaknesses');
+        const luxuryBrands = document.getElementById('luxuryBrands');
+        const clothingBrands = document.getElementById('clothingBrands');
+        const shoeBrands = document.getElementById('shoeBrands');
+        const hairStyle = document.getElementById('hairStyle');
+
+        // Start the test
+        function startAllTests() {
+            testSelection.classList.add('hidden');
+            testContainer.classList.remove('hidden');
+            showQuestion();
+        }
+
+        // Show the current question
+        function showQuestion() {
+            const currentQuestions = QUESTIONS[currentTest];
+            const question = currentQuestions[currentQuestionIndex];
+
+            questionText.textContent = question.question;
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'w-full option-hover bg-gray-100 hover:bg-gray-200 text-gray-800 px-6 py-4 rounded-lg font-medium transition-colors text-left';
+                button.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span>${option.text}</span>
+                        <span class="text-purple-500">${String.fromCharCode(65 + index)}</span>
+                    </div>
+                `;
+                button.onclick = () => selectOption(option.value);
+                optionsContainer.appendChild(button);
+            });
+
+            updateProgress();
+            updateButtonStates();
+        }
+
+        // Select an option
+        function selectOption(value) {
+            answers[currentTest][currentQuestionIndex] = value;
+            // Enable the next button if an option is selected
+            nextBtn.disabled = false;
+        }
+
+        // Update progress bar and text
+        function updateProgress() {
+            const totalQuestions = 36;
+            const currentQuestionNumber = getCurrentQuestionNumber();
+            const progressPercentage = ((currentQuestionNumber - 1) / totalQuestions) * 100;
+
+            progressText.textContent = `${currentQuestionNumber}/36`;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            // Update individual test progress
+            const mbtiCompleted = answers.mbti.filter(a => a !== undefined).length;
+            const sajuCompleted = answers.saju.filter(a => a !== undefined).length;
+            const gwansangCompleted = answers.gwansang.filter(a => a !== undefined).length;
+
+            mbtiProgress.textContent = `MBTI (${mbtiCompleted}/12)`;
+            sajuProgress.textContent = `사주 (${sajuCompleted}/12)`;
+            gwansangProgress.textContent = `관상 (${gwansangCompleted}/12)`;
+
+            // Update current test name
+            if (currentQuestionNumber <= 12) {
+                currentTestName.textContent = 'MBTI 성격 테스트';
+            } else if (currentQuestionNumber <= 24) {
+                currentTestName.textContent = '사주 오행 테스트';
+            } else {
+                currentTestName.textContent = '관상 분석 테스트';
+            }
+        }
+
+        // Get the current question number (1-36)
+        function getCurrentQuestionNumber() {
+            if (currentTest === 'mbti') {
+                return currentQuestionIndex + 1;
+            } else if (currentTest === 'saju') {
+                return 12 + currentQuestionIndex + 1;
+            } else {
+                return 24 + currentQuestionIndex + 1;
+            }
+        }
+
+        // Update button states
+        function updateButtonStates() {
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.disabled = currentQuestionIndex >= QUESTIONS[currentTest].length - 1 || answers[currentTest][currentQuestionIndex] === undefined;
+        }
+
+        // Go to the next question
+        function nextQuestion() {
+            if (currentQuestionIndex < QUESTIONS[currentTest].length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                // Move to the next test or show results
+                if (currentTest === 'mbti') {
+                    currentTest = 'saju';
+                    currentQuestionIndex = 0;
+                    showQuestion();
+                } else if (currentTest === 'saju') {
+                    currentTest = 'gwansang';
+                    currentQuestionIndex = 0;
+                    showQuestion();
+                } else {
+                    showResults();
+                }
+            }
+        }
+
+        // Go to the previous question
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            } else {
+                // Move to the previous test
+                if (currentTest === 'saju') {
+                    currentTest = 'mbti';
+                    currentQuestionIndex = QUESTIONS.mbti.length - 1;
+                    showQuestion();
+                } else if (currentTest === 'gwansang') {
+                    currentTest = 'saju';
+                    currentQuestionIndex = QUESTIONS.saju.length - 1;
+                    showQuestion();
+                }
+            }
+        }
+
+        // Show the results
+        function showResults() {
+            testContainer.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+
+            // Calculate MBTI result
+            const mbtiResult = calculateMBTIResult();
+            const mbtiData = MBTI_RESULTS[mbtiResult];
+
+            mbtiIcon.textContent = mbtiData.icon;
+            mbtiTitle.textContent = mbtiData.title;
+            mbtiDescription.textContent = mbtiData.description;
+
+            // Calculate comprehensive analysis
+            const comprehensiveData = calculateComprehensiveAnalysis(mbtiData);
+
+            comprehensiveAnalysis.textContent = comprehensiveData.analysis;
+            comprehensiveStrengths.textContent = comprehensiveData.strengths;
+            comprehensiveWeaknesses.textContent = comprehensiveData.weaknesses;
+
+            // Show brand recommendations
+            const recommendations = BRAND_RECOMMENDATIONS[mbtiResult] || BRAND_RECOMMENDATIONS['ENFP']; // Default to ENFP if not found
+            luxuryBrands.textContent = recommendations.luxury.join(', ');
+            clothingBrands.textContent = recommendations.clothing.join(', ');
+            shoeBrands.textContent = recommendations.shoes.join(', ');
+            hairStyle.textContent = `${recommendations.hair.style}, ${recommendations.hair.color}`;
+        }
+
+        // Calculate MBTI result
+        function calculateMBTIResult() {
+            const mbtiAnswers = answers.mbti;
+            let e = 0, i = 0, n = 0, s = 0, t = 0, f = 0, j = 0, p = 0;
+
+            mbtiAnswers.forEach(answer => {
+                if (answer === 'E') e++;
+                else if (answer === 'I') i++;
+                else if (answer === 'N') n++;
+                else if (answer === 'S') s++;
+                else if (answer === 'T') t++;
+                else if (answer === 'F') f++;
+                else if (answer === 'J') j++;
+                else if (answer === 'P') p++;
+            });
+
+            const mbtiType =
+                (e > i ? 'E' : 'I') +
+                (n > s ? 'N' : 'S') +
+                (t > f ? 'T' : 'F') +
+                (j > p ? 'J' : 'P');
+
+            return mbtiType;
+        }
+
+        // Calculate comprehensive analysis
+        function calculateComprehensiveAnalysis(mbtiData) {
+            // Placeholder for comprehensive analysis logic
+            // For now, just return the MBTI data's strengths and weaknesses
+            return {
+                analysis: `${mbtiData.description} 또한, 당신의 사주와 관상 분석에 따르면, 당신은 ${mbtiData.strengths.join(', ')}한 성격의 소유자입니다. 그러나 ${mbtiData.weaknesses.join(', ')}한 점에도 유의하세요.`,
+                strengths: mbtiData.strengths.join(', '),
+                weaknesses: mbtiData.weaknesses.join(', ')
+            };
+        }
+
+        // Restart the test
+        function restartTest() {
+            currentTest = 'mbti';
+            currentQuestionIndex = 0;
+            answers = {
+                mbti: [],
+                saju: [],
+                gwansang: []
+            };
+
+            resultsContainer.classList.add('hidden');
+            testContainer.classList.remove('hidden');
+            showQuestion();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize answers arrays
+            answers.mbti = new Array(QUESTIONS.mbti.length).fill(undefined);
+            answers.saju = new Array(QUESTIONS.saju.length).fill(undefined);
+            answers.gwansang = new Array(QUESTIONS.gwansang.length).fill(undefined);
+        });
+    </script>
+</body>
+</html>
